@@ -1,7 +1,13 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import {
+  ajouterAuPanier,
+  nombreArticles,
+  retirerDuPanier,
+  totalPanier,
+  quantiteDans
+} from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -19,6 +25,8 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
@@ -36,17 +44,36 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.textContent = formatPrix(produit.prix);
 
   const bouton = document.createElement("button");
-  bouton.type = "button";
-  if (produit.stock === 0) {
-    bouton.textContent = "Épuisé";
-    bouton.disabled = true;
-  } else {
-    bouton.textContent = "Ajouter au panier";
-    bouton.addEventListener("click", () => {
-      panier = ajouterAuPanier(panier, produit);
-      afficherPanier();
-    });
-  }
+bouton.type = "button";
+
+const quantite = quantiteDans(panier, produit.id);
+const reste = produit.stock - quantite;
+
+const stock = document.createElement("p");
+
+if (produit.stock === 0) {
+  stock.textContent = "Rupture de stock";
+  bouton.textContent = "Épuisé";
+  bouton.disabled = true;
+} else if (reste === 0) {
+  stock.textContent = "Tout le stock est dans votre panier";
+  bouton.textContent = "Stock atteint";
+  bouton.disabled = true;
+} else {
+  stock.textContent = reste <= 3
+    ? `Plus que ${reste} disponible(s)`
+    : `En stock : ${reste}`;
+
+  bouton.textContent = "Ajouter au panier";
+
+  bouton.addEventListener("click", () => {
+    panier = ajouterAuPanier(panier, produit);
+    afficherPanier();
+    afficherCatalogue();
+  });
+}
+
+carte.append(titre, prix, stock, bouton);
 
   carte.append(titre, prix, bouton);
   return carte;
@@ -90,13 +117,27 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
+
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+
+  const panierEstVide = panier.length === 0;
+
+  messagePanierVide.hidden = !panierEstVide;
+  boutonVider.disabled = panierEstVide;
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+
+boutonVider.addEventListener("click", () => {
+  if (confirm("Voulez-vous vraiment vider votre panier ?")) {
+    panier = [];
+    afficherPanier();
+    afficherCatalogue();
+  }
+});
 
 afficherCatalogue();
 afficherPanier();
