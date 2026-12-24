@@ -17,3 +17,10 @@ export type Tri =
   | "prix-croissant"
   | "prix-decroissant"
   | "nom";
+
+  export type Resume = {
+  sousTotal: number;
+  remise: number;
+  livraison: number;
+  total: number;
+};

@@ -32,3 +32,4 @@ export function estTri(valeur: string): valeur is Tri {
     valeur === "nom"
   );
 }
+

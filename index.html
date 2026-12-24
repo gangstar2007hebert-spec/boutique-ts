@@ -12,6 +12,24 @@
       <p>Panier : <span id="compteur">0</span> article(s)</p>
       <p id="panier-vide">Votre panier est vide.</p>
       <button id="vider-panier" disabled>Vider le panier</button>
+      <form id="form-promo">
+  <label for="code-promo">Code promo :</label>
+  <input
+    type="text"
+    id="code-promo"
+    placeholder="Entrez votre code"
+  />
+  <button type="submit">Appliquer</button>
+</form>
+
+<p id="message-promo"></p>
+
+<div id="resume-commande">
+  <p>Sous-total : <span id="sous-total">0 F</span></p>
+  <p>Remise : <span id="remise">0 F</span></p>
+  <p>Livraison : <span id="livraison">Offerte</span></p>
+  <p>Total : <strong id="total-commande">0 F</strong></p>
+</div>
     </header>
 
     <main class="page">
