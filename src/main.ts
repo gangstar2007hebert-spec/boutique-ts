@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { formatPrix, trierProduits, estTri } from "./outils.ts";
 import {
   ajouterAuPanier,
   nombreArticles,
@@ -9,7 +9,7 @@ import {
   quantiteDans,
   changerQuantite
 } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -26,11 +26,13 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const choixTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
+let tri: Tri = "aucun";
 
 // 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
@@ -83,11 +85,17 @@ carte.append(titre, prix, stock, bouton);
 function produitsAffiches(): Produit[] {
   const texte = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
-  return catalogue.filter((p) => {
-    const bonneCategorie = categorie === "toutes" || p.categorie === categorie;
+
+  const produits = catalogue.filter((p) => {
+    const bonneCategorie =
+      categorie === "toutes" || p.categorie === categorie;
+
     const bonNom = p.nom.toLowerCase().includes(texte);
+
     return bonneCategorie && bonNom;
   });
+
+  return trierProduits(produits, tri);
 }
 
 function afficherCatalogue(): void {
@@ -165,6 +173,12 @@ boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider votre panier ?")) {
     panier = [];
     afficherPanier();
+    afficherCatalogue();
+  }
+});
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
     afficherCatalogue();
   }
 });
