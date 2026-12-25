@@ -103,3 +103,66 @@ export function resumeCommande(
   };
 }
 
+export function panierVersTexte(panier: LignePanier[]): string {
+  const donnees = panier.map((ligne) => ({
+    id: ligne.produit.id,
+    quantite: ligne.quantite,
+  }));
+
+  return JSON.stringify(donnees);
+}
+
+export function texteVersPanier(
+  texte: string | null,
+  catalogue: Produit[]
+): LignePanier[] {
+  if (!texte) return [];
+
+  try {
+    const donnees: unknown = JSON.parse(texte);
+
+    if (!Array.isArray(donnees)) return [];
+
+    const panier: LignePanier[] = [];
+
+    for (const element of donnees) {
+      if (
+        typeof element !== "object" ||
+        element === null ||
+        !("id" in element) ||
+        !("quantite" in element)
+      ) {
+        continue;
+      }
+
+      const id = element.id;
+      const quantite = element.quantite;
+
+      if (
+        typeof id !== "number" ||
+        typeof quantite !== "number" ||
+        !Number.isInteger(quantite) ||
+        quantite <= 0
+      ) {
+        continue;
+      }
+
+      const produit = catalogue.find((p) => p.id === id);
+
+      if (!produit || produit.stock <= 0) continue;
+
+      const quantiteFinale = Math.min(quantite, produit.stock);
+
+      panier.push({
+        produit,
+        quantite: quantiteFinale,
+      });
+    }
+
+    return panier;
+  } catch {
+    return [];
+  }
+}
+
+

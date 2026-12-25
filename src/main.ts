@@ -9,7 +9,9 @@ import {
   quantiteDans,
   changerQuantite,
   resumeCommande,
-  codeValide
+  codeValide,
+  panierVersTexte,
+  texteVersPanier
 } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
@@ -41,7 +43,12 @@ const livraison = trouver<HTMLSpanElement>("#livraison");
 const totalCommande = trouver<HTMLElement>("#total-commande");
 
 // 2. L'état de l'application : le contenu du panier
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem(CLE_PANIER),
+  catalogue
+);
 let tri: Tri = "aucun";
 let codeApplique = "";
 
@@ -177,7 +184,8 @@ function afficherResume(): void {
   totalCommande.textContent = formatPrix(resume.total);
 }
 
-function afficherPanier(): void {
+function  afficherPanier(): void {
+  sauvegarderPanier();
   listePanier.replaceChildren(...panier.map(creerLignePanier));
 
   zoneTotal.textContent = formatPrix(totalPanier(panier));
@@ -188,6 +196,9 @@ function afficherPanier(): void {
   messagePanierVide.hidden = !panierEstVide;
   boutonVider.disabled = panierEstVide;
   afficherResume();
+}
+function sauvegarderPanier(): void {
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
